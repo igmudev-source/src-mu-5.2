@@ -1,0 +1,37 @@
+#pragma once
+#if (Doigioitinh)
+#include "Protocol.h"
+
+struct PMSG_CHANGECLASS_DATA
+{
+	PSBMSG_HEAD	Head;
+	int m_WCoinC;
+	int DGT_GIAMLV;
+};
+
+struct CG_CHANGECLASS_RECV
+{
+	PSBMSG_HEAD Head;
+	int Type;
+};
+
+class cChangeClass
+{
+public:
+	cChangeClass();
+	virtual ~cChangeClass();
+	void Init();
+	//void Load(char* path);
+	void Load(const char* path);
+	void ChangeClass(LPOBJ lpObj, int Class);
+	void SendData(int aIndex);
+	void RecvChangeClass(CG_CHANGECLASS_RECV* Data, int aIndex);
+	static void ChangeClassCallback(LPOBJ lpObj,int Class,DWORD null,DWORD WCoinC,DWORD WCoinP,DWORD GoblinPoint);
+	// ----
+	int		m_Price[MAX_ACCOUNT_LEVEL];
+	int		m_PriceType[MAX_ACCOUNT_LEVEL];
+	int m_WCoinC;
+	int m_RSML;
+	int m_GiamLv;
+}; extern cChangeClass gChangeClass;
+#endif

@@ -1,0 +1,243 @@
+// Protect.h: interface for the CProtect class.
+//
+//////////////////////////////////////////////////////////////////////
+
+#pragma once
+
+#define PROTECT_START _asm _emit 0xEB _asm _emit 0x0E _asm _emit 0x14 _asm _emit 0x28 _asm _emit 0xCD _asm _emit 0xDB _asm _emit 0x50 _asm _emit 0x63 _asm _emit 0xAF _asm _emit 0x22 _asm _emit 0x75 _asm _emit 0xEE _asm _emit 0xB5 _asm _emit 0xD8 _asm _emit 0x43 _asm _emit 0x72
+#define PROTECT_FINAL _asm _emit 0xEB _asm _emit 0x0E _asm _emit 0x37 _asm _emit 0xF2 _asm _emit 0xCD _asm _emit 0xDB _asm _emit 0x50 _asm _emit 0x63 _asm _emit 0xAF _asm _emit 0x22 _asm _emit 0x75 _asm _emit 0xEE _asm _emit 0xB5 _asm _emit 0xD8 _asm _emit 0x85 _asm _emit 0x61
+#define CRASH_APPLICATION_MACRO _asm _emit 0xFF _asm _emit 0x25 _asm _emit 0x00 _asm _emit 0x00 _asm _emit 0x00 _asm _emit 0x00
+
+
+#if (ISPREMIUN == 2)
+
+enum eAuthServerType
+{
+	AUTH_SERVER_TYPE_NONE = 0,
+	AUTH_SERVER_TYPE_S6_CONNECT_SERVER = 1,
+	AUTH_SERVER_TYPE_S6_JOIN_SERVER = 2,
+	AUTH_SERVER_TYPE_S6_DATA_SERVER = 3,
+	AUTH_SERVER_TYPE_S6_GAME_SERVER = 4,
+};
+
+enum eAuthServerStatus
+{
+	AUTH_SERVER_STATUS_NONE = 0,
+	AUTH_SERVER_STATUS_SUCCESS = 1,
+};
+
+struct SDHP_AUTH_SERVER_DATA_RECV
+{
+	BYTE type; // C1:00
+	BYTE size;
+	BYTE head;
+	BYTE EncKey;
+	char Name1[30];
+	BYTE ServerType;
+	BYTE Status;
+	BYTE PackageType;
+	BYTE PlanType;
+	BYTE LoDe;
+	BYTE AutoVIP;
+	BYTE TradeCoinEx;
+	BYTE USEITEMMAP;
+	BYTE QRBankCode;
+	BYTE TopEffect;
+	BYTE DoiItem;
+	BYTE DauGia;
+	BYTE DamCuoi;
+	BYTE ShopItem;
+	BYTE LogHunter;
+	BYTE MiniGameOTT;
+	BYTE VongQuayMoi;
+	BYTE BauCuaMoi;
+	BYTE MiniMap;
+	char Name2[30];
+	BYTE DungLuyen;
+	BYTE TradeMix;
+	BYTE QuestV2;
+	BYTE TrieuTap;
+	BYTE EpHarmony;
+	BYTE Plugin1;  //Reward TOP"
+	BYTE Plugin2;  //Shop Tự Chọn
+	BYTE Plugin3;  //CustomMix Plus v2
+	BYTE Plugin4;  //CustomInventory
+	BYTE Plugin5;  //CustomUpStar
+	BYTE Plugin6;  //SlotEarring
+	BYTE Plugin7;  //WHAREHOUSE_MULTIPLE
+	BYTE Plugin8;  //Slot Pet
+	BYTE Plugin9;  //Slot Flag
+	BYTE Plugin10; //XT_ModelSkin
+	BYTE Plugin11; //CB_CustomSetItemOption
+	BYTE Plugin12; //custom wing skin
+	BYTE Plugin13; //exchangecoin
+	BYTE Plugin14; //CustomMix v3
+	BYTE Plugin15; //discord
+	BYTE Plugin16; //emoticon
+	BYTE Plugin17;
+	BYTE Plugin18;
+	BYTE Plugin19;
+	BYTE Plugin20;
+	char CustomerName[32];
+	char CustomerHardwareId[36];
+	int   MaxUser;
+	//===Thêm 1 biến cuối ở struct có mã cố định để so với Aut của ông ví dụ
+	char Name3[30]; //--> cái này thêm ở Aut tương tự , để nó không fake Aut khác, khi nhận nhớ check lại đúng Name 2 bên Aut và GS thì mới active
+};
+
+struct SDHP_AUTH_SERVER_DATA_SEND
+{
+	BYTE type; // C1:00
+	BYTE size;
+	BYTE head;
+	BYTE EncKey;
+	BYTE ServerType;
+	char CustomerName[32];
+	char CustomerHardwareId[36];
+	int ServerPort;
+	char ServerVersion[6];
+	char ServerSerial[17];
+	int Online;
+	char Signature[64]; // <-- thêm chữ ký
+};
+
+//=========NEW
+#define WIN32_LEAN_AND_MEAN
+
+
+#pragma comment(lib, "crypt32.lib")
+#pragma comment(lib,"wldap32.lib")
+#pragma comment(lib,"Normaliz.lib")
+#define CURL_STATICLIB
+#ifdef _DEBUG
+#pragma comment(lib,"..\\Util\\curl\\libcurl_a_debug.lib")
+#else
+#pragma comment(lib,"..\\..\\Util\\curl\\libcurl_a.lib")
+#endif
+
+#include "..\\..\\Util\\curl\\curl.h"
+
+#include "..\\..\\Util\\curl\\multi.h"
+
+
+
+class CProtect
+{
+public:
+	CProtect();
+	virtual ~CProtect();
+	bool GetComputerHardwareId();
+	bool ConnectToAuthServer(char* IpAddress, WORD port);
+	bool AuthServerDataSend(eAuthServerType ServerType);
+	void StartAuth(eAuthServerType ServerType);
+	inline void ErrorMessageBox();
+	inline void SafeExitProcess();
+	void ProtectBlock(DWORD size);
+	void ReleaseBlock(DWORD size);
+	void DecryptBlock(BYTE* data, int size);
+	void EncryptBlock(BYTE* data, int size);
+	inline void InsertMemoryMacro(BYTE* data, BYTE* info, int size);
+	inline void RemoveMemoryMacro(BYTE* data, BYTE* info, int size);
+	inline bool VerifyMemoryMacro(BYTE* data, BYTE* info, int size);
+	bool GetInsertStartBlock(DWORD start_offset, DWORD final_offset, DWORD* start_block);
+	bool GetInsertFinalBlock(DWORD start_offset, DWORD final_offset, DWORD* final_block);
+	bool GetRemoveStartBlock(DWORD start_offset, DWORD final_offset, DWORD* start_block);
+	bool GetRemoveFinalBlock(DWORD start_offset, DWORD final_offset, DWORD* final_block);
+	char* GetEncryptedString(BYTE* string, int size);
+	void BBErrorMessageBox(char* message, ...);
+	void CheckAPIMemoryIntegrity();
+	void StartAPIProtectionThread();
+	static DWORD WINAPI APIProtectionThread(LPVOID lpParam);
+	bool MemoryProtectionStarted;
+	bool APIProtectionStarted;
+
+	void StartHeartbeatThread();
+	static DWORD WINAPI HeartbeatThread(LPVOID lpParam);
+	void CheckHeartbeatMultiServer();
+	//bool ConnectAuthServerByDomain(const char* domain);
+	bool ConnectAuthServerByDomain(const char* domain, char* outIP /*=0*/, int outIPSize /*=0*/);
+	void ObfuscateString(char* str, int len);
+	void GenerateSignature(const char* customerName, const char* hwid, const char* serial, char* outSignature);
+	int GetSafeMaxUser();
+public:
+	SOCKET m_socket;
+	char m_ComputerHardwareId[36];
+	BYTE m_EncKey;
+	SDHP_AUTH_SERVER_DATA_RECV m_AuthInfo;
+	int MaxUser;
+	BYTE LoDe;
+	BYTE PackageType;
+	BYTE AutoVIP;
+	BYTE TradeCoinEx;
+	BYTE USEITEMMAP;
+	BYTE QRBankCode;
+	BYTE TopEffect;
+	BYTE DoiItem;
+	BYTE DauGia;
+	BYTE DamCuoi;
+	BYTE ShopItem;
+	BYTE LogHunter;
+	BYTE MiniGameOTT;
+	BYTE VongQuayMoi;
+	BYTE BauCuaMoi;
+	BYTE AntihackGS;
+	BYTE MiniMap;
+	BYTE DungLuyen;
+	BYTE TradeMix;
+	BYTE QuestV2;
+	BYTE TrieuTap;
+	BYTE EpHarmony;
+	BYTE Plugin1;
+	BYTE Plugin2;
+	BYTE Plugin3;
+	BYTE Plugin4;
+	BYTE Plugin5;
+	BYTE Plugin6;
+	BYTE Plugin7;
+	BYTE Plugin8;
+	BYTE Plugin9;
+	BYTE Plugin10;
+	BYTE Plugin11;
+	BYTE Plugin12;
+	BYTE Plugin13;
+	BYTE Plugin14;
+	BYTE Plugin15;
+	BYTE Plugin16;
+	BYTE Plugin17;
+	BYTE Plugin18;
+	BYTE Plugin19;
+	BYTE Plugin20;
+	bool GetSatus();
+private:
+	DWORD TimeConnectAut;
+	std::string NameCheck;
+};
+
+extern CProtect gProtect;
+
+static const BYTE gProtectTable[16] = { 0xC8,0x9D,0x24,0xC2,0x10,0xDD,0xE1,0x66,0xF3,0x5D,0x35,0xD2,0xA8,0x96,0xC5,0x48 };
+static const BYTE gProtectInsertStart[16] = { 0x74,0x91,0x8B,0xB7,0x52,0x44,0xCF,0xFC,0x30,0xBD,0xEA,0x71,0x2A,0x47,0xDC,0xED }; //{0xEB,0x0E,0x14,0x28,0xCD,0xDB,0x50,0x63,0xAF,0x22,0x75,0xEE,0xB5,0xD8,0x43,0x72}
+static const BYTE gProtectInsertFinal[16] = { 0x74,0x91,0xA8,0x6D,0x52,0x44,0xCF,0xFC,0x30,0xBD,0xEA,0x71,0x2A,0x47,0x1A,0xFE }; //{0xEB,0x0E,0x37,0xF2,0xCD,0xDB,0x50,0x63,0xAF,0x22,0x75,0xEE,0xB5,0xD8,0x85,0x61}
+static const BYTE gProtectRemoveStart[16] = { 0x5C,0x74,0x92,0xB7,0x52,0x44,0xCF,0xFC,0x30,0xBD,0xEA,0x71,0x2A,0x47,0xDC,0xED }; //{0xC3,0xEB,0x0D,0x28,0xCD,0xDB,0x50,0x63,0xAF,0x22,0x75,0xEE,0xB5,0xD8,0x43,0x72}
+static const BYTE gProtectRemoveFinal[16] = { 0x5C,0x74,0x92,0x6D,0x52,0x44,0xCF,0xFC,0x30,0xBD,0xEA,0x71,0x2A,0x47,0x1A,0xFE }; //{0xC3,0xEB,0x0D,0xF2,0xCD,0xDB,0x50,0x63,0xAF,0x22,0x75,0xEE,0xB5,0xD8,0x85,0x61}
+static BYTE gProtectString1[04] = { 0xF3,0x8A,0xEC,0xB0 }; //"C:\\"
+static BYTE gProtectString2[20] = { 0x95,0x80,0x88,0xE8,0x9D,0x95,0x80,0x88,0xE8,0x9D,0x95,0x80,0x88,0xE8,0x9D,0x95,0x80,0x88,0xE8,0xB0 }; //"%08X-%08X-%08X-%08X"
+//static BYTE gProtectString3[13] = {0x81,0x84,0x89,0x9E,0x85,0x86,0x9E,0x81,0x84,0x82,0x9E,0x82,0x82}; //mi ip
+//static BYTE gProtectString3[] = { 0x81,0x80,0x83,0x9E,0x81,0x81,0x86,0x9E,0x81,0x80,0x85,0x9E,0x82,0x84,0x88 }; //mi ip
+static BYTE gProtectString3[] = { 0xD4,0xDE,0xC3,0x9E,0xDD,0xC5,0xC8,0xC4,0xD5,0xD1,0xDD,0x9E,0xD3,0xDF,0xDD }; //mi ip
+
+static BYTE gProtectAPI[5][12] =
+{
+	{ 0xD1,0xC0,0xD9,0x9E,0xD9,0xD7,0xDD,0xC5,0x9E,0xD4,0xD5,0xC6 }, //api1.IGMU.DEV
+	{ 0xD1,0xC0,0xD9,0x9E,0xD9,0xD7,0xDD,0xC5,0x9E,0xD4,0xD5,0xC6 }, //api2.IGMU.DEV
+	{ 0xD1,0xC0,0xD9,0x9E,0xD9,0xD7,0xDD,0xC5,0x9E,0xD4,0xD5,0xC6 }, //api3.IGMU.DEV
+	{ 0xD1,0xC0,0xD9,0x9E,0xD9,0xD7,0xDD,0xC5,0x9E,0xD4,0xD5,0xC6 }, //api4.IGMU.DEV
+	{ 0xD1,0xC0,0xD9,0x9E,0xD9,0xD7,0xDD,0xC5,0x9E,0xD4,0xD5,0xC6 }, //api5.IGMU.DEV
+}; //mi ip
+
+static BYTE gProtectString4[35] = { 0xF3,0xDF,0xC5,0xDC,0xD4,0x90,0xDE,0xDF,0xC4,0x90,0xD1,0xC5,0xC4,0xD8,0xD5,0xDE,0xC4,0xD9,0xD3,0xD1,0xC4,0xD5,0x90,0xC4,0xD8,0xD5,0x90,0xDD,0xD1,0xD3,0xD8,0xD9,0xDE,0xD5,0xB0 }; //"Could not authenticate the machine"
+static BYTE gProtectString5[06] = { 0xF5,0xC2,0xC2,0xDF,0xC2,0xB0 }; //"Error"
+static BYTE gProtectString6[] = { 0xEB,0xFC,0xD9,0xD3,0xD5,0xDE,0xC3,0xD5,0xED,0x90,0xF8,0xD5,0xC4,0x90,0xF8,0xE3,0xF4,0x90,0x91,0x91 }; //Lic Het HSD
+static BYTE gProtectString7[] = { 0xE6,0xD5,0xC2,0xC3,0xD9,0xDF,0xDE,0x90,0x95,0xD4,0x90,0xDD,0xD9,0xC3,0xDD,0xD1,0xC4,0xD3,0xD8,0x9C,0x90,0xC0,0xDC,0xD5,0xD1,0xC3,0xD5,0x90,0xD3,0xDF,0xDE,0xC4,0xD1,0xD3,0xC4,0x90,0xFD,0xE5,0xE8,0xE4,0xF5,0xF1,0xFD,0x9E,0xF3,0xFF,0xFD }; //Lic Het HSD
+static BYTE gProtectString8[] = { 0xFD,0xE5,0xE8,0xE4,0xF5,0xF1,0xFD,0x9E,0xF3,0xFF,0xFD,0x90,0xEB,0xFB,0xD8,0xDF,0xDE,0xD7,0x90,0xD3,0xDF,0x90,0xC4,0xD8,0xDF,0xDE,0xD7,0x90,0xC4,0xD9,0xDE,0x90,0xE0,0xDC,0xC5,0xD7,0xD9,0xDE,0x90,0x95,0xD4,0xED }; //khong co thong tin lic
+#endif

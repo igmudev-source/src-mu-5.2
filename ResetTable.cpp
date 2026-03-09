@@ -1,0 +1,614 @@
+// ResetTable.cpp: implementation of the CResetTable class.
+//
+//////////////////////////////////////////////////////////////////////
+#define CB_AUTORESETINFO			1
+#include "stdafx.h"
+#include "ResetTable.h"
+
+#if(CB_AUTORESETINFO)
+
+#include "MemScript.h"
+#include "ServerInfo.h"
+#include "Util.h"
+#include "ItemManager.h"
+#include "Notice.h"
+#include "Message.h"
+#include "User.h"
+#include "DSProtocol.h"
+#include "ResetTableVIP.h"
+#include "CustomGHRS.h"
+#include "IGMU_CustomItemBank.h"
+#include "IGMU_Relifes.h"
+#include "ItemBagManager.h"
+
+CResetTable gResetTable;
+//////////////////////////////////////////////////////////////////////
+// Construction/Destruction
+//////////////////////////////////////////////////////////////////////
+
+CResetTable::CResetTable() // OK
+{
+	this->m_AutoResetThuongInfo.clear();
+}
+
+CResetTable::~CResetTable() // OK
+{
+
+}
+
+void CResetTable::Load(char* path) // OK
+{
+	pugi::xml_document file;
+	pugi::xml_parse_result res = file.load_file(path);
+	if (res.status != pugi::status_ok)
+	{
+		ErrorMessageBox("File %s load fail. Error: %s", path, res.description());
+		return;
+	}
+	//=== Load MSG
+	this->m_MessageInfoBP.clear();
+	pugi::xml_node Message = file.child("MessageInfo");
+	for (pugi::xml_node msg = Message.child("Message"); msg; msg = msg.next_sibling())
+	{
+		MESSAGE_INFO_RS info;
+
+		info.Index = msg.attribute("Index").as_int();
+
+		strcpy_s(info.Message, msg.attribute("Text").as_string());//
+
+		this->m_MessageInfoBP.insert(std::pair<int, MESSAGE_INFO_RS>(info.Index, info));
+	}
+	//==AutoResetLoad
+	this->m_AutoResetThuongInfo.clear();
+	this->AutoResetThuongEnable = 0;
+	pugi::xml_node pAutoResetTable = file.child("ResetTable");
+	this->AutoResetThuongEnable = pAutoResetTable.attribute("Enable").as_int();
+	this->AutoResetThuongType = pAutoResetTable.attribute("TypeReset").as_int();
+	for (pugi::xml_node oReset = pAutoResetTable.child("Reset"); oReset; oReset = oReset.next_sibling())
+	{
+		AutoResetThuongInfo infoReset;
+		infoReset.MinReset = oReset.attribute("MinReset").as_int();
+		infoReset.MaxReset = oReset.attribute("MaxReset").as_int();
+		//==
+		pugi::xml_node oLevelReset = oReset.child("LevelReset");
+		infoReset.LevelReset[0] = oLevelReset.attribute("Level_AL0").as_int();
+		infoReset.LevelReset[1] = oLevelReset.attribute("Level_AL1").as_int();
+		infoReset.LevelReset[2] = oLevelReset.attribute("Level_AL2").as_int();
+		infoReset.LevelReset[3] = oLevelReset.attribute("Level_AL3").as_int();
+		//==
+		pugi::xml_node oPointReset = oReset.child("PointReset");
+		infoReset.PointReset[0] = oPointReset.attribute("Point_AL0").as_int();
+		infoReset.PointReset[1] = oPointReset.attribute("Point_AL1").as_int();
+		infoReset.PointReset[2] = oPointReset.attribute("Point_AL2").as_int();
+		infoReset.PointReset[3] = oPointReset.attribute("Point_AL3").as_int();
+		//==
+		//==
+		pugi::xml_node oPointResetDL = oReset.child("PointDLReset");
+		infoReset.PointResetDL[0] = oPointResetDL.attribute("PointDL_AL0").as_int();
+		infoReset.PointResetDL[1] = oPointResetDL.attribute("PointDL_AL1").as_int();
+		infoReset.PointResetDL[2] = oPointResetDL.attribute("PointDL_AL2").as_int();
+		infoReset.PointResetDL[3] = oPointResetDL.attribute("PointDL_AL3").as_int();
+
+		// ====== THÊM MỚI: node Reward (tùy chọn) ======
+		pugi::xml_node oReward = oReset.child("Reward");
+		infoReset.BonusZen = oReward.attribute("BonusZen").as_int();
+		infoReset.BonusWC = oReward.attribute("BonusWC").as_int();
+		infoReset.BonusWP = oReward.attribute("BonusWP").as_int();
+		infoReset.BonusGP = oReward.attribute("BonusGP").as_int();
+		infoReset.BonusBag = oReward.attribute("BonusBagItem").as_int();
+
+		//==
+		pugi::xml_node oNguyenLieu = oReset.child("NguyenLieu");
+		infoReset.Zen = oNguyenLieu.attribute("Zen").as_int();
+		infoReset.WC = oNguyenLieu.attribute("WC").as_int();
+		infoReset.WP = oNguyenLieu.attribute("WP").as_int();
+		infoReset.GP = oNguyenLieu.attribute("GP").as_int();
+		infoReset.CheckCode = oNguyenLieu.attribute("CheckCode").as_int();
+		infoReset.m_ItemCheck.clear();
+		for (pugi::xml_node oItemCheck = oNguyenLieu.child("Item"); oItemCheck; oItemCheck = oItemCheck.next_sibling())
+		{
+			NGUYENLIEUITEM_DATA infoItemCheck;
+			infoItemCheck.SL = oItemCheck.attribute("SL").as_int();
+			infoItemCheck.Type = oItemCheck.attribute("Type").as_int();
+			infoItemCheck.IndexItem = oItemCheck.attribute("IndexItem").as_int();
+			infoItemCheck.Level = oItemCheck.attribute("Level").as_int();
+			infoItemCheck.Skill = oItemCheck.attribute("Skill").as_int();
+			infoItemCheck.Luck = oItemCheck.attribute("Luck").as_int();
+			infoItemCheck.Option = oItemCheck.attribute("Option").as_int();
+			infoItemCheck.ExlOp = oItemCheck.attribute("ExlOp").as_int();
+			infoReset.m_ItemCheck.push_back(infoItemCheck);
+		}
+
+		this->m_AutoResetThuongInfo.push_back(infoReset);
+	}
+
+
+	LogAdd(LOG_BLUE, "[ResetTable]Enable (%d) Load Config  %d", this->AutoResetThuongEnable, this->m_AutoResetThuongInfo.size());
+}
+
+
+char* CResetTable::GetMessage(int index) // OK
+{
+	std::map<int, MESSAGE_INFO_RS>::iterator it = this->m_MessageInfoBP.find(index);
+
+	if (it == this->m_MessageInfoBP.end())
+	{
+		char Error[256];
+		wsprintf(Error, "Could not find message %d!", index);
+		return Error;
+	}
+	else
+	{
+		return it->second.Message;
+	}
+}
+int CResetTable::GetStatusCheckCode(LPOBJ lpObj) // OK
+{
+	for (std::vector<AutoResetThuongInfo>::iterator it = this->m_AutoResetThuongInfo.begin(); it != this->m_AutoResetThuongInfo.end(); it++)
+	{
+		if ((lpObj->Reset + 1) >= it->MinReset && (lpObj->Reset + 1) <= it->MaxReset)
+		{
+			return it->CheckCode;
+		}
+	}
+
+	return 0;
+}
+
+int CResetTable::GetResetLevel(LPOBJ lpObj) // OK
+{
+
+	for (std::vector<AutoResetThuongInfo>::iterator it = this->m_AutoResetThuongInfo.begin(); it != this->m_AutoResetThuongInfo.end(); it++)
+	{
+		if ((lpObj->Reset + 1) >= it->MinReset && (lpObj->Reset + 1) <= it->MaxReset)
+		{
+			if (it->LevelReset[lpObj->AccountLevel] == -1)
+			{
+				return gServerInfo.m_CommandResetLevel[lpObj->AccountLevel];
+			}
+			else
+			{
+				return it->LevelReset[lpObj->AccountLevel];
+			}
+		}
+	}
+
+	return gServerInfo.m_CommandResetLevel[lpObj->AccountLevel];
+}
+
+int CResetTable::GetResetMoney(LPOBJ lpObj) // OK
+{
+	for (std::vector<AutoResetThuongInfo>::iterator it = this->m_AutoResetThuongInfo.begin(); it != this->m_AutoResetThuongInfo.end(); it++)
+	{
+		if ((lpObj->Reset + 1) >= it->MinReset && (lpObj->Reset + 1) <= it->MaxReset)
+		{
+			if (it->Zen == -1)
+			{
+				return gServerInfo.m_CommandResetMoney[lpObj->AccountLevel];
+			}
+			else
+			{
+				return it->Zen;
+			}
+		}
+	}
+
+	return 0;
+}
+int CResetTable::GetResetPointKeep(LPOBJ lpObj) // OK
+{
+
+	for (std::vector<AutoResetThuongInfo>::iterator it = this->m_AutoResetThuongInfo.begin(); it != this->m_AutoResetThuongInfo.end(); it++)
+	{
+		if ((lpObj->Reset + 1) >= it->MinReset && (lpObj->Reset + 1) <= it->MaxReset)
+		{
+			return it->PointReset[lpObj->AccountLevel];
+		}
+	}
+
+	return 0;
+}
+int CResetTable::GetResetPointKeepDL(LPOBJ lpObj) // OK
+{
+
+	for (std::vector<AutoResetThuongInfo>::iterator it = this->m_AutoResetThuongInfo.begin(); it != this->m_AutoResetThuongInfo.end(); it++)
+	{
+		if ((lpObj->Reset + 1) >= it->MinReset && (lpObj->Reset + 1) <= it->MaxReset)
+		{
+			return it->PointResetDL[lpObj->AccountLevel];
+		}
+	}
+
+	return 0;
+}
+int CResetTable::GetResetPoint(LPOBJ lpObj) // OK
+{
+	int point = 0;
+
+	for (int n = 1; n <= lpObj->Reset; n++)
+	{
+		int AddPoint = gServerInfo.m_CommandResetPoint[lpObj->AccountLevel];
+
+		for (std::vector<AutoResetThuongInfo>::iterator it = this->m_AutoResetThuongInfo.begin(); it != this->m_AutoResetThuongInfo.end(); it++)
+		{
+			if (n >= it->MinReset && n <= it->MaxReset)
+			{
+				if (it->PointReset[lpObj->AccountLevel] == -1)
+				{
+					AddPoint = gServerInfo.m_CommandResetPoint[lpObj->AccountLevel];
+					break;
+				}
+				else
+				{
+					AddPoint = it->PointReset[lpObj->AccountLevel];
+					break;
+				}
+			}
+		}
+
+		point += AddPoint;
+	}
+
+	return point;
+}
+
+int CResetTable::GetResetPointDL(LPOBJ lpObj) // OK
+{
+	int totalPoint = 0;
+
+	// Lấy cấu hình ResetPoint mặc định
+	int defaultPoint = gServerInfo.m_CommandResetPoint[lpObj->AccountLevel];
+
+	// Duyệt qua từng lần Reset từ 1 đến Reset + 1
+	for (int n = 1; n <= lpObj->Reset + 1; n++)
+	{
+		int addPoint = defaultPoint;
+
+		// Duyệt qua danh sách AutoResetThuongInfo
+		for (std::vector<AutoResetThuongInfo>::iterator it = this->m_AutoResetThuongInfo.begin(); it != this->m_AutoResetThuongInfo.end(); ++it)
+		{
+			// Kiểm tra nếu Reset nằm trong khoảng cấu hình
+			if (n >= it->MinReset && n <= it->MaxReset)
+			{
+				// Nếu PointReset là -1, bỏ qua tính điểm
+				if (it->PointReset[lpObj->AccountLevel] == -1)
+				{
+					addPoint = defaultPoint;
+					break;
+				}
+
+				// Gán giá trị điểm cho Dark Lord (DL)
+				addPoint = it->PointResetDL[lpObj->AccountLevel];
+				break; // Không cần kiểm tra thêm
+			}
+		}
+
+		// Cộng điểm cho lần Reset này
+		totalPoint += addPoint;
+	}
+
+	return totalPoint;
+}
+
+AutoResetThuongInfo* CResetTable::GetInfoAutoReset(LPOBJ lpObj)
+{
+	if (OBJECT_RANGE(lpObj->Index) == 0)
+	{
+		return 0;
+	}
+	if (lpObj->Type != OBJECT_USER)
+	{
+		return 0;
+	}
+	for (std::vector<AutoResetThuongInfo>::iterator it = this->m_AutoResetThuongInfo.begin(); it != this->m_AutoResetThuongInfo.end(); it++)
+	{
+		if ((lpObj->Reset + 1) >= it->MinReset && (lpObj->Reset + 1) <= it->MaxReset)
+		{
+			return &(*it);
+		}
+	}
+	return 0;
+
+}
+
+
+bool CResetTable::CheckItemNguyenLieu(LPOBJ lpObj, std::vector<NGUYENLIEUITEM_DATA> DataNhomNguyenLieu, bool ClearItem)
+{
+	bool KQCheck = true;
+
+	for (std::vector<NGUYENLIEUITEM_DATA>::iterator it = DataNhomNguyenLieu.begin(); it != DataNhomNguyenLieu.end(); it++)
+	{
+
+		if (it->SL > 0)
+		{
+			//-- Check Bank
+			if (it->Type == 1)
+			{
+				if (it->SL > gBCustomItemBank.CheckCountItemBank(lpObj->Index, it->IndexItem, it->Level))
+				{
+					gNotice.GCNoticeSend(lpObj->Index, 1, 0, 0, 0, 0, 0, this->GetMessage(1), it->SL, gItemManager.GetItemName(it->IndexItem));
+					KQCheck = false;
+					return KQCheck;
+				}
+			}
+
+			else
+			{
+				if (it->SL > gItemManager.GetItemCountInInventory(lpObj->Index, it->IndexItem, it->Level, it->ExlOp, it->Skill, it->Luck, it->Option))
+				{
+					gNotice.GCNoticeSend(lpObj->Index, 1, 0, 0, 0, 0, 0, this->GetMessage(1), it->SL, gItemManager.GetItemName(it->IndexItem));
+					KQCheck = false;
+					return KQCheck;
+				}
+
+			}
+
+		}
+	}
+	if (ClearItem)
+	{
+		//==Xoa Item
+		if (KQCheck)
+		{
+			for (std::vector<NGUYENLIEUITEM_DATA>::iterator it = DataNhomNguyenLieu.begin(); it != DataNhomNguyenLieu.end(); it++)
+			{
+				if (it->SL > 0)
+				{
+					//-- Check Bank
+					if (it->Type == 1)
+					{
+						gBCustomItemBank.CongTruBank(lpObj->Index, it->IndexItem, it->Level, -(it->SL));
+					}
+					else
+					{
+						gItemManager.DeleteItemsCount(lpObj->Index, it->IndexItem, it->Level, it->SL, it->ExlOp, it->Skill, it->Luck, it->Option);
+					}
+				}
+			}
+		}
+	}
+	return KQCheck;
+}
+
+void CResetTable::SendInfoReset(LPOBJ lpObj)
+{
+	if (gObjIsConnected(lpObj->Index) == 0)
+	{
+		return;
+	}
+	AutoResetThuongInfo* GetInfoReset = this->GetInfoAutoReset(lpObj);
+
+	if (GetInfoReset)
+	{
+		//LogAdd(LOG_RED, "SendInfoReset [%s]", lpObj->Name);
+		BYTE send[8192];
+
+		DKRS_COUNTLIST pMsg;
+
+		pMsg.header.set(0xD3, 0x36, 0);
+
+		int size = sizeof(pMsg);
+
+		pMsg.Count = 0;
+		//==
+		pMsg.ResetView = lpObj->Reset;
+		pMsg.MaxGHRS = gCustomGHRS.maxResets;
+		//pMsg.MaxGHRS = 0;
+		//==
+		pMsg.Level = GetInfoReset->LevelReset[lpObj->AccountLevel];
+		pMsg.LoaiReset = gServerInfo.m_CommandResetType;
+		pMsg.Point = (gServerInfo.m_CommandResetType == 1 ? this->GetResetPoint(lpObj) : this->GetResetPointKeep(lpObj));
+		pMsg.Zen = GetInfoReset->Zen;
+		pMsg.WC = GetInfoReset->WC;
+		pMsg.WP = GetInfoReset->WP;
+		pMsg.GP = GetInfoReset->GP;
+		pMsg.TypeReset = 1;		//RSVIP == 2
+		pMsg.CodeReset = GetInfoReset->CheckCode;
+		//pMsg.OnResetType = (gResetTable.AutoResetThuongEnable ? 1 : 0) + (gResetTableVip.AutoResetVIPEnable ? 2 : 0) ;
+		pMsg.OnResetType = 0;
+		if (gResetTable.AutoResetThuongEnable)
+			pMsg.OnResetType |= RESET_THUONG_FLAG;
+		if (gRelifes.AutoRelifeEnable)
+			pMsg.OnResetType |= RELIFE_FLAG;
+		if (gResetTableVip.AutoResetVIPEnable)
+			pMsg.OnResetType |= RESET_VIP_FLAG;
+		
+		
+		//LogAdd(LOG_RED, "SendInfoRESET THUONG [%s] - TYPE %d", lpObj->Name, pMsg.OnResetType);
+		//==Get point def
+		for (int i = 0; i < 5; i++)
+		{
+			pMsg.DefStat[i] = gCharacterManager.GetCharacterDefaultStat(lpObj->Class, i);
+		}
+
+		for (int nItem = 0; nItem < (GetInfoReset->m_ItemCheck.size() > 5 ? 5 : GetInfoReset->m_ItemCheck.size()); nItem++)
+		{
+			if (GetInfoReset->m_ItemCheck[nItem].IndexItem < 0) continue;
+			CItem m_ItemCache;
+			m_ItemCache.m_Level = GetInfoReset->m_ItemCheck[nItem].Level;
+			m_ItemCache.m_Durability = (float)(gItemManager.GetItemDurability(GetInfoReset->m_ItemCheck[nItem].IndexItem, GetInfoReset->m_ItemCheck[nItem].Level, GetInfoReset->m_ItemCheck[nItem].ExlOp, 0));
+			m_ItemCache.Convert(GetInfoReset->m_ItemCheck[nItem].IndexItem, (BYTE)GetInfoReset->m_ItemCheck[nItem].Skill, (BYTE)GetInfoReset->m_ItemCheck[nItem].Luck, (BYTE)GetInfoReset->m_ItemCheck[nItem].Option, (BYTE)GetInfoReset->m_ItemCheck[nItem].ExlOp, 0, 0, 0, 0, 0xFF);
+
+			DKRS_ITEMINFO info = { 0 };
+			info.SL = GetInfoReset->m_ItemCheck[nItem].SL;
+			int CountCheck = gItemManager.GetItemCountInInventory(lpObj->Index, m_ItemCache.m_Index, m_ItemCache.m_Level, m_ItemCache.m_NewOption, m_ItemCache.m_Option1, m_ItemCache.m_Option2, m_ItemCache.m_Option3);
+
+			gItemManager.ItemByteConvert(info.Item, m_ItemCache); // Set Info Item
+
+			if (CountCheck >= info.SL)
+			{
+
+				info.Status = true;
+
+			}
+			else
+			{
+
+				info.Status = false;
+			}
+			if (size + sizeof(info) > 8192) break;
+
+			pMsg.Count++;
+			memcpy(&send[size], &info, sizeof(info));
+			size += sizeof(info);
+		}
+
+		pMsg.header.size[0] = SET_NUMBERHB(size);
+		pMsg.header.size[1] = SET_NUMBERLB(size);
+		// ---
+		memcpy(send, &pMsg, sizeof(pMsg));
+
+		DataSend(lpObj->Index, send, size);
+	}
+
+}
+bool CResetTable::KiemTraDieuKienReset(LPOBJ lpObj, bool ClearNguyenLieu) // OK
+{
+	for (std::vector<AutoResetThuongInfo>::iterator it = this->m_AutoResetThuongInfo.begin(); it != this->m_AutoResetThuongInfo.end(); it++)
+	{
+		if ((lpObj->Reset + 1) >= it->MinReset && (lpObj->Reset + 1) <= it->MaxReset)
+		{
+
+			int TruCoin1 = 0;
+			int TruCoin2 = 0;
+			int TruCoin3 = 0;
+			TruCoin1 = it->WC;
+			TruCoin2 = it->WP;
+			TruCoin3 = it->GP;
+
+			if (lpObj->Level < (DWORD)gResetTable.GetResetLevel(lpObj))
+			{
+				gNotice.GCNoticeSend(lpObj->Index, 1, 0, 0, 0, 0, 0, this->GetMessage(3), (DWORD)gResetTable.GetResetLevel(lpObj));
+				//LogAdd(LOG_RED, "[RS] Check 6");
+				return false;
+			}
+			//==Check Coin
+			if (lpObj->Money < it->Zen)
+			{
+				gNotice.GCNoticeSend(lpObj->Index, 1, 0, 0, 0, 0, 0, this->GetMessage(0), it->Zen, "Zen");
+				////LogAdd(LOG_RED, "[CHECK ERRRO] Check 23");
+				//LogAdd(LOG_RED, "[RS] Check 6");
+				return false;
+			}
+			if (it->WC > 0 && it->WC > lpObj->Coin1) //WC
+			{
+
+				gNotice.GCNoticeSend(lpObj->Index, 1, 0, 0, 0, 0, 0, this->GetMessage(0), it->WC, "WC");
+				////LogAdd(LOG_RED, "[CHECK ERRRO] Check 26");
+				return false;
+			}
+			if (it->WP > 0 && it->WP > lpObj->Coin2) //WC
+			{
+
+				gNotice.GCNoticeSend(lpObj->Index, 1, 0, 0, 0, 0, 0, this->GetMessage(0), it->WP, "WP");
+				////LogAdd(LOG_RED, "[CHECK ERRRO] Check 25");
+				return false;
+			}
+			if (it->GP > 0 && it->GP > lpObj->Coin3) //WC
+			{
+
+				gNotice.GCNoticeSend(lpObj->Index, 1, 0, 0, 0, 0, 0, this->GetMessage(0), it->GP, "GP");
+				////LogAdd(LOG_RED, "[CHECK ERRRO] Check 27");
+				return false;
+			}
+			//=============================
+			//==Check Item Custom
+			if (this->CheckItemNguyenLieu(lpObj, it->m_ItemCheck, ClearNguyenLieu)==0) // ItemCustom
+			{
+				return false;
+			}
+
+			if (ClearNguyenLieu)
+			{
+				if (lpObj->Money > it->Zen)
+				{
+					lpObj->Money -= it->Zen;
+
+					GCMoneySend(lpObj->Index, lpObj->Money);
+				}
+				else
+				{
+					gNotice.GCNoticeSend(lpObj->Index, 1, 0, 0, 0, 0, 0, this->GetMessage(0), it->Zen, "Zen");
+					return false;
+				}
+
+				// Kiểm tra đủ Coin trước khi trừ
+				if (lpObj->Coin1 >= TruCoin1 && TruCoin1 > 0)
+				{
+					GDSetCoinSend(lpObj->Index, -TruCoin1, 0, 0, "TruCoin1Reset");
+				}
+				if (lpObj->Coin2 >= TruCoin2 && TruCoin2 > 0)
+				{
+					GDSetCoinSend(lpObj->Index, 0, -TruCoin2, 0, "TruCoin2Reset");
+				}
+				if (lpObj->Coin3 >= TruCoin3 && TruCoin3 > 0)
+				{
+					GDSetCoinSend(lpObj->Index, 0, 0, -TruCoin3, "TruCoin3Reset");
+				}
+				
+				// ====== THÊM MỚI: Thưởng mốc reset ======
+				// Điều kiện mốc: cấu hình có MinReset == MaxReset, và lần reset này đúng bằng mốc đó
+
+				bool haveBonus = false;
+
+				// Zen thưởng
+				if (it->BonusZen > 0)
+				{
+
+					if (gObjCheckMaxMoney(lpObj->Index, it->BonusZen) == 0)
+					{
+						lpObj->Money = MAX_MONEY;
+					}
+					else
+					{
+						lpObj->Money += it->BonusZen;
+					}
+					GCMoneySend(lpObj->Index, lpObj->Money);
+					haveBonus = true;
+				}
+
+				// WC (Coin1)
+				if (it->BonusWC > 0)
+				{
+					GDSetCoinSend(lpObj->Index, it->BonusWC, 0, 0, "BonusWCResetMoc");
+					haveBonus = true;
+				}
+
+				// WP (Coin2)
+				if (it->BonusWP > 0)
+				{
+					GDSetCoinSend(lpObj->Index, 0, it->BonusWP, 0, "BonusWPResetMoc");
+					haveBonus = true;
+				}
+
+				// GP (Coin3)
+				if (it->BonusGP > 0)
+				{
+					GDSetCoinSend(lpObj->Index, 0, 0, it->BonusGP, "BonusGPResetMoc");
+					haveBonus = true;
+				}
+
+				if (it->BonusBag != -1)
+				{
+					gItemBagManager.DropItemByIndexItemBag(it->BonusBag, lpObj); //Gui Item cho NV
+					haveBonus = true;
+				}
+
+				if (haveBonus)
+				{
+					// Thông báo
+					gNotice.GCNoticeSend(lpObj->Index, 0, 0, 0, 0, 0, 0,
+						this->GetMessage(5),
+						lpObj->Reset+1, it->BonusZen, it->BonusWC, it->BonusWP, it->BonusGP);
+				}
+				// ====== HẾT KHỐI THÊM ======
+			}
+
+			
+			return true;
+		}
+	}
+	return false;
+}
+
+#endif
