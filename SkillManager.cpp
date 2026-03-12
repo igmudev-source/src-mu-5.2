@@ -1374,7 +1374,7 @@ bool CSkillManager::BasicSkillAttack(int aIndex, int bIndex, CSkill* lpSkill, bo
 	{
 		for (int n = 0; n < MAX_VIEWPORT; n++)
 		{
-			if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE) continue;
+			if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT) continue;
 
 			const int index = lpObj->VpPlayer2[n].index;
 			const int type = lpObj->VpPlayer2[n].type;
@@ -1422,7 +1422,7 @@ bool CSkillManager::BasicSkillAttack(int aIndex, int bIndex, CSkill* lpSkill, bo
 NextSkill:
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE) continue;
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT) continue;
 
 		const int index = lpObj->VpPlayer2[n].index;
 		const int type = lpObj->VpPlayer2[n].type;
@@ -1674,7 +1674,7 @@ bool CSkillManager::SkillEvilSpirit(int aIndex, int bIndex, CSkill* lpSkill, boo
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -1857,7 +1857,7 @@ bool CSkillManager::SkillHeal(int aIndex, int bIndex, CSkill* lpSkill) // OK
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state != VIEWPORT_NONE && lpObj->VpPlayer2[n].type == OBJECT_MONSTER && gObj[lpObj->VpPlayer2[n].index].CurrentAI != 0)
+		if ((lpObj->VpPlayer2[n].state == VIEWPORT_SEND || lpObj->VpPlayer2[n].state == VIEWPORT_WAIT) && lpObj->VpPlayer2[n].type == OBJECT_MONSTER && gObj[lpObj->VpPlayer2[n].index].CurrentAI != 0)
 		{
 			gObj[lpObj->VpPlayer2[n].index].Agro.IncAgro(lpObj->Index, (value / 40));
 		}
@@ -1945,7 +1945,7 @@ bool CSkillManager::SkillGreaterDefense(int aIndex, int bIndex, CSkill* lpSkill)
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state != VIEWPORT_NONE && lpObj->VpPlayer2[n].type == OBJECT_MONSTER && gObj[lpObj->VpPlayer2[n].index].CurrentAI != 0)
+		if ((lpObj->VpPlayer2[n].state == VIEWPORT_SEND || lpObj->VpPlayer2[n].state == VIEWPORT_WAIT) && lpObj->VpPlayer2[n].type == OBJECT_MONSTER && gObj[lpObj->VpPlayer2[n].index].CurrentAI != 0)
 		{
 			gObj[lpObj->VpPlayer2[n].index].Agro.IncAgro(lpObj->Index, (value / 10));
 		}
@@ -2030,7 +2030,7 @@ bool CSkillManager::SkillGreaterDamage(int aIndex, int bIndex, CSkill* lpSkill) 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state != VIEWPORT_NONE && lpObj->VpPlayer2[n].type == OBJECT_MONSTER && gObj[lpObj->VpPlayer2[n].index].CurrentAI != 0)
+		if ((lpObj->VpPlayer2[n].state == VIEWPORT_SEND || lpObj->VpPlayer2[n].state == VIEWPORT_WAIT) && lpObj->VpPlayer2[n].type == OBJECT_MONSTER && gObj[lpObj->VpPlayer2[n].index].CurrentAI != 0)
 		{
 			gObj[lpObj->VpPlayer2[n].index].Agro.IncAgro(lpObj->Index, (value / 10));
 		}
@@ -2142,7 +2142,7 @@ bool CSkillManager::SkillDecay(int aIndex, int bIndex, CSkill* lpSkill, BYTE x, 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2188,7 +2188,7 @@ bool CSkillManager::SkillIceStorm(int aIndex, int bIndex, CSkill* lpSkill, BYTE 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2258,7 +2258,7 @@ bool CSkillManager::SkillNova(int aIndex, int bIndex, CSkill* lpSkill, bool comb
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2300,7 +2300,7 @@ bool CSkillManager::SkillTwistingSlash(int aIndex, int bIndex, CSkill* lpSkill, 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2341,7 +2341,7 @@ bool CSkillManager::SkillRagefulBlow(int aIndex, int bIndex, CSkill* lpSkill, bo
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2403,7 +2403,7 @@ bool CSkillManager::SkillDeathStab(int aIndex, int bIndex, CSkill* lpSkill, bool
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2533,7 +2533,7 @@ bool CSkillManager::SkillMonsterAreaAttack(int aIndex, int bIndex, CSkill* lpSki
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2573,7 +2573,7 @@ bool CSkillManager::SkillPowerSlash(int aIndex, int bIndex, CSkill* lpSkill, BYT
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2647,7 +2647,7 @@ bool CSkillManager::SkillForce(int aIndex, int bIndex, CSkill* lpSkill, bool com
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2709,7 +2709,7 @@ bool CSkillManager::SkillFireBurst(int aIndex, int bIndex, CSkill* lpSkill, bool
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2755,7 +2755,7 @@ bool CSkillManager::SkillEarthquake(int aIndex, int bIndex, CSkill* lpSkill, boo
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -2956,7 +2956,7 @@ bool CSkillManager::SkillElectricSpark(int aIndex, int bIndex, CSkill* lpSkill, 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -3052,7 +3052,7 @@ bool CSkillManager::SkillStern(int aIndex, int bIndex, CSkill* lpSkill, BYTE ang
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -3100,7 +3100,7 @@ bool CSkillManager::SkillRemoveStern(int aIndex, int bIndex, CSkill* lpSkill) //
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -3140,7 +3140,7 @@ bool CSkillManager::SkillGreaterMana(int aIndex, int bIndex, CSkill* lpSkill) //
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -3222,7 +3222,7 @@ bool CSkillManager::SkillRemoveInvisibility(int aIndex, int bIndex, CSkill* lpSk
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -3260,7 +3260,7 @@ bool CSkillManager::SkillRemoveAllEffect(int aIndex, int bIndex, CSkill* lpSkill
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -3300,7 +3300,7 @@ bool CSkillManager::SkillBrand(int aIndex, int bIndex, CSkill* lpSkill) // OK
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -3331,7 +3331,7 @@ bool CSkillManager::SkillPlasmaStorm(int aIndex, int bIndex, CSkill* lpSkill) //
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -3595,7 +3595,7 @@ bool CSkillManager::SkillChainLightning(int aIndex, int bIndex, CSkill* lpSkill,
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -3944,7 +3944,7 @@ bool CSkillManager::SkillLesserDefense(int aIndex, int bIndex, CSkill* lpSkill) 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -3998,7 +3998,7 @@ bool CSkillManager::SkillLesserDamage(int aIndex, int bIndex, CSkill* lpSkill) /
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4043,7 +4043,7 @@ bool CSkillManager::SkillSahamutt(int aIndex, int bIndex, CSkill* lpSkill, BYTE 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4089,7 +4089,7 @@ bool CSkillManager::SkillNeil(int aIndex, int bIndex, CSkill* lpSkill, BYTE x, B
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4147,7 +4147,7 @@ bool CSkillManager::SkillGhostPhantomAreaAttack(int aIndex, int bIndex, CSkill* 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4183,7 +4183,7 @@ bool CSkillManager::SkillRedStorm(int aIndex, int bIndex, CSkill* lpSkill, bool 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4229,7 +4229,7 @@ bool CSkillManager::SkillFrozenStab(int aIndex, int bIndex, CSkill* lpSkill, BYT
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4336,7 +4336,7 @@ bool CSkillManager::SkillShieldRecover(int aIndex, int bIndex, CSkill* lpSkill) 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state != VIEWPORT_NONE && lpObj->VpPlayer2[n].type == OBJECT_MONSTER && gObj[lpObj->VpPlayer2[n].index].CurrentAI != 0)
+		if ((lpObj->VpPlayer2[n].state == VIEWPORT_SEND || lpObj->VpPlayer2[n].state == VIEWPORT_WAIT) && lpObj->VpPlayer2[n].type == OBJECT_MONSTER && gObj[lpObj->VpPlayer2[n].index].CurrentAI != 0)
 		{
 			gObj[lpObj->VpPlayer2[n].index].Agro.IncAgro(lpObj->Index, (value / 40));
 		}
@@ -4402,7 +4402,7 @@ bool CSkillManager::SkillFiveShot(int aIndex, int bIndex, CSkill* lpSkill, BYTE 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4458,7 +4458,7 @@ bool CSkillManager::SkillSwordSlash(int aIndex, int bIndex, CSkill* lpSkill, BYT
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4506,7 +4506,7 @@ bool CSkillManager::SkillLightningStorm(int aIndex, int bIndex, CSkill* lpSkill,
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4551,7 +4551,7 @@ bool CSkillManager::SkillBirds(int aIndex, int bIndex, CSkill* lpSkill, BYTE ang
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4608,7 +4608,7 @@ bool CSkillManager::SkillSelfExplosion(int aIndex, int bIndex, CSkill* lpSkill) 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4806,7 +4806,7 @@ bool CSkillManager::SkillDarkSide(int aIndex, int bIndex, CSkill* lpSkill, bool 
 
 		for (int n = 0; n < MAX_VIEWPORT; n++)
 		{
-			if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+			if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 			{
 				continue;
 			}
@@ -4895,7 +4895,7 @@ bool CSkillManager::SkillDarkSideGetTargetIndex(int aIndex, int bIndex, CSkill* 
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -4952,7 +4952,7 @@ bool CSkillManager::SkillDragonLore(int aIndex, int bIndex, CSkill* lpSkill, boo
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -5206,7 +5206,7 @@ bool CSkillManager::SkillPhoenixShot(int aIndex, int bIndex, CSkill* lpSkill, bo
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -5266,7 +5266,7 @@ bool CSkillManager::SkillBloodStorm(int aIndex, int bIndex, CSkill* lpSkill, BYT
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
@@ -5647,7 +5647,7 @@ bool CSkillManager::SkillEarthPrison(int aIndex, int bIndex, CSkill* lpSkill, bo
 
 	for (int n = 0; n < MAX_VIEWPORT; n++)
 	{
-		if (lpObj->VpPlayer2[n].state == VIEWPORT_NONE)
+		if (lpObj->VpPlayer2[n].state != VIEWPORT_SEND && lpObj->VpPlayer2[n].state != VIEWPORT_WAIT)
 		{
 			continue;
 		}
