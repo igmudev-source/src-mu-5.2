@@ -304,6 +304,8 @@ bool CCustomStore::OpenCustomStore(LPOBJ lpObj, int type) // OK
 
 	lpObj->PShopOpen = 1;
 
+	lpObj->Interface.use = 1;
+
 	lpObj->PShopCustom = 1;
 
 	lpObj->PShopCustomType = type;
@@ -373,6 +375,7 @@ void CCustomStore::OnPShopClose(LPOBJ lpObj) // OK
 	{
 		lpObj->PShopCustom = 0;
 		lpObj->PShopCustomType = 0;
+		lpObj->Interface.use = 0;
 	}
 
 	if (lpObj->PShopCustomOffline == 1)
