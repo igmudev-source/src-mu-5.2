@@ -685,7 +685,8 @@ void CNpcTalk::NpcCastleSiegeSenior(LPOBJ lpNpc,LPOBJ lpObj) // OK
 
 	#else
 
-	if(lpObj->PShopOpen != 0)
+	if(lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0)
 	{
 		return;
 	}
@@ -780,6 +781,7 @@ void CNpcTalk::NpcTrainer(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
@@ -853,6 +855,7 @@ void CNpcTalk::NpcChaosGoblin(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
@@ -985,6 +988,7 @@ void CNpcTalk::NpcElpis(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
@@ -1022,6 +1026,7 @@ void CNpcTalk::NpcOsbourne(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
@@ -1059,6 +1064,7 @@ void CNpcTalk::NpcJerridon(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
@@ -1105,6 +1111,7 @@ void CNpcTalk::NpcChaosCardMaster(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
@@ -1162,6 +1169,7 @@ void CNpcTalk::NpcGovernorBlossom(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
@@ -1201,6 +1209,7 @@ void CNpcTalk::NpcSeedMaster(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
@@ -1242,6 +1251,7 @@ void CNpcTalk::NpcSeedResearcher(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
@@ -1468,6 +1478,7 @@ void CNpcTalk::NpcDavid(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
@@ -1524,6 +1535,7 @@ void CNpcTalk::NpcAdniel(LPOBJ lpNpc,LPOBJ lpObj) // OK
 		|| lpObj->DieRegen != 0
 		|| lpObj->Teleport != 0
 		|| lpObj->PShopOpen != 0
+		|| lpObj->PShopCustom != 0
 		|| lpObj->ChaosLock != 0
 		|| lpObj->SkillSummonPartyTime != 0)
 	{
